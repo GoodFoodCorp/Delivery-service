@@ -11,6 +11,8 @@ jobs:
     uses: GoodFoodCorp/ci-template/.github/workflows/build-deploy.yml@main
     with:
       app_name: 'delivery-service'
+      test_image: 'node:20'
+      test_command: 'npm ci && npm test'
     secrets:
       REGISTRY_USERNAME: ${{ secrets.REGISTRY_USERNAME }}
       REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
