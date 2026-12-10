@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { FilterQuery, Model } from 'mongoose';
+import { Model, QueryFilter } from 'mongoose';
 import { ACTIVE_STATUSES, Delivery, DeliveryDocument, DeliveryStatus } from './entities/delivery.schema';
 import { PositionUpdate, PositionUpdateDocument } from './entities/position-update.schema';
 
@@ -78,7 +78,7 @@ export class MongooseDeliveryRepository implements DeliveryRepository {
   }
 
   listAvailable(near: NearQuery | null, limit: number): Promise<DeliveryDocument[]> {
-    const filter: FilterQuery<DeliveryDocument> = { status: DeliveryStatus.Unassigned };
+    const filter: QueryFilter<DeliveryDocument> = { status: DeliveryStatus.Unassigned };
     if (near) {
       // $near sorts by distance; without it, oldest first.
       filter.pickupLocation = {
