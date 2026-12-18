@@ -20,7 +20,7 @@ async function replica() {
   const server = new Server(http, { transports: ['websocket'], adapter: createAdapter(pub, sub) });
   await new Promise<void>((resolve) => http.listen(0, resolve));
   const close = async () => {
-    server.close();
+    await server.close();
     await Promise.all([pub.quit(), sub.quit()]);
   };
   return { server, port: (http.address() as AddressInfo).port, close };
