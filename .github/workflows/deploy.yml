@@ -13,6 +13,7 @@ jobs:
   build:
     uses: GoodFoodCorp/ci-template/.github/workflows/build-deploy.yml@v1
     with:
+      verify_deploy: true
       app_name: 'delivery-service'
       test_image: 'node:20'
       test_command: 'npm ci && npm test'
