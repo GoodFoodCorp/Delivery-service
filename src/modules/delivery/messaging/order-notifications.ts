@@ -25,6 +25,8 @@ export interface Addressed {
 }
 
 interface OrderEventMessage {
+  eventId?: string;
+  /** Older name of eventId, still read so messages already queued keep working. */
   id?: string;
   type?: string;
   occurredAt?: string;
@@ -59,7 +61,7 @@ export function orderNotifications(raw: Buffer | string): Addressed[] {
     out.push({
       target,
       notification: {
-        id: `${event.id ?? d.orderId + status}:${target.kind}`,
+        id: `${event.eventId ?? event.id ?? d.orderId + status}:${target.kind}`,
         title,
         body,
         orderId: d.orderId!,
