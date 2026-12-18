@@ -16,4 +16,9 @@ jobs:
       publish: false
       app_name: 'delivery-service'
       test_image: 'node:20'
-      test_command: 'npm ci && npm test'
+      test_command: 'npm ci && npm test -- --coverage --coverageReporters=lcov'
+      lint_command: "npm ci && npm run lint"
+      sonar: true
+      sonar_args: "-Dsonar.sources=src -Dsonar.tests=src -Dsonar.test.inclusions=**/*.spec.ts -Dsonar.exclusions=**/*.spec.ts -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info"
+    secrets:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

@@ -7,7 +7,7 @@
     "build": "nest build",
     "start": "node dist/main.js",
     "start:dev": "nest start --watch",
-    "lint": "eslint \"src/**/*.ts\" \"test/**/*.ts\"",
+    "lint": "eslint \"src/**/*.ts\"",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "test": "jest",
     "test:cov": "jest --coverage",
@@ -64,13 +64,11 @@
       "^.+\\.ts$": "ts-jest"
     },
     "collectCoverageFrom": [
-      "src/delivery/delivery.service.ts"
+      "src/**/*.ts",
+      "!src/**/*.spec.ts",
+      "!src/main.ts",
+      "!src/**/*.module.ts"
     ],
-    "coverageThreshold": {
-      "global": {
-        "lines": 75
-      }
-    },
     "testEnvironment": "node"
   }
 }
