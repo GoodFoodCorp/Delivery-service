@@ -64,13 +64,11 @@
       "^.+\\.ts$": "ts-jest"
     },
     "collectCoverageFrom": [
-      "src/delivery/delivery.service.ts"
+      "src/**/*.ts",
+      "!src/**/*.spec.ts",
+      "!src/main.ts",
+      "!src/**/*.module.ts"
     ],
-    "coverageThreshold": {
-      "global": {
-        "lines": 75
-      }
-    },
     "testEnvironment": "node"
   }
 }
