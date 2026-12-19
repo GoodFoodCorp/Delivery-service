@@ -19,7 +19,7 @@ jobs:
       test_command: 'npm ci && npm test -- --coverage --coverageReporters=lcov'
       lint_command: "npm ci && npm run lint"
       sonar: true
-      sonar_args: "-Dsonar.sources=src -Dsonar.tests=src -Dsonar.test.inclusions=**/*.spec.ts -Dsonar.exclusions=**/*.spec.ts -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info"
+      sonar_args: "-Dsonar.sources=src -Dsonar.tests=src -Dsonar.test.inclusions=**/*.spec.ts -Dsonar.exclusions=**/*.spec.ts -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info -Dsonar.coverage.exclusions=src/main.ts,**/*.module.ts,**/*.int-spec.ts,**/testing/**"
     secrets:
       REGISTRY_USERNAME: ${{ secrets.REGISTRY_USERNAME }}
       REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
