@@ -66,6 +66,8 @@
     "collectCoverageFrom": [
       "src/**/*.ts",
       "!src/**/*.spec.ts",
+      "!src/**/*.int-spec.ts",
+      "!src/**/testing/**",
       "!src/main.ts",
       "!src/**/*.module.ts"
     ],

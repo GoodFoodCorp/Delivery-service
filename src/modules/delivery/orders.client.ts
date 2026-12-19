@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { DomainError } from '../../common/errors';
+import { trimTrailingSlashes } from '../../common/url';
 
 /** An order a courier may run, as order-service describes it. */
 export interface ReadyOrder {
@@ -25,7 +26,7 @@ const REQUEST_TIMEOUT_MS = 5000;
 @Injectable()
 export class OrdersClient {
   private get baseUrl(): string {
-    return (process.env.ORDER_SERVICE_URL ?? 'http://order-service:8082').replace(/\/+$/, '');
+    return trimTrailingSlashes(process.env.ORDER_SERVICE_URL ?? 'http://order-service:8082');
   }
 
   /** Deliveries awaiting a courier (no pickups, no already-claimed order). */

@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { trimTrailingSlashes } from '../../common/url';
 
 /** Where a courier collects the meal. */
 export interface RestaurantLocation {
@@ -22,7 +23,7 @@ export class RestaurantsClient {
   private readonly cache = new Map<string, { value: RestaurantLocation; expiresAt: number }>();
 
   private get baseUrl(): string {
-    return (process.env.FRANCHISE_SERVICE_URL ?? 'http://franchise-service:8089').replace(/\/+$/, '');
+    return trimTrailingSlashes(process.env.FRANCHISE_SERVICE_URL ?? 'http://franchise-service:8089');
   }
 
   /** Null when franchise-service cannot tell (unknown restaurant or outage). */
