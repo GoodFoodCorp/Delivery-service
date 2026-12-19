@@ -4,13 +4,25 @@ on:
   push:
     branches:
       - develop
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
-    uses: GoodFoodCorp/ci-template/.github/workflows/build-deploy.yml@main
+    uses: GoodFoodCorp/ci-template/.github/workflows/build-deploy.yml@v1
     with:
+      verify_deploy: true
       app_name: 'delivery-service'
+      test_image: 'node:20'
+      test_command: 'npm ci && npm test -- --coverage --coverageReporters=lcov'
+      lint_command: "npm ci && npm run lint"
+      sonar: true
+      sonar_args: "-Dsonar.sources=src -Dsonar.tests=src -Dsonar.test.inclusions=**/*.spec.ts -Dsonar.exclusions=**/*.spec.ts -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info -Dsonar.coverage.exclusions=src/main.ts,**/*.module.ts,**/*.int-spec.ts,**/testing/**"
     secrets:
       REGISTRY_USERNAME: ${{ secrets.REGISTRY_USERNAME }}
       REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
       ORG_PIPELINE_TOKEN: ${{ secrets.ORG_PIPELINE_TOKEN }}
+      KUBE_CONFIG_B64: ${{ secrets.KUBE_CONFIG_B64 }}
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
