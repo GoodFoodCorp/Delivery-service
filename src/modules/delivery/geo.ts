@@ -8,7 +8,8 @@ const PARIS = { lat: 48.8566, lng: 2.3522 };
 function hashToUnit(seed: string): number {
   let h = 0;
   for (let i = 0; i < seed.length; i++) {
-    h = (h * 31 + seed.charCodeAt(i)) | 0;
+    h = Math.imul(h, 31) + seed.charCodeAt(i);
+    h = Math.imul(h, 1); // wrap to 32 bits, as the previous `| 0` did
   }
   return (((h % 1000) + 1000) % 1000) / 1000; // [0, 1)
 }
