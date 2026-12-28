@@ -33,6 +33,26 @@ describe('orderNotifications', () => {
     ]);
   });
 
+  it('follows the order to the door, telling each party what concerns them', () => {
+    expect(who(orderNotifications(event('order.in_preparation', {})))).toEqual(['user:En préparation']);
+    expect(who(orderNotifications(event('order.in_delivery', {})))).toEqual([
+      'user:Votre commande est en route',
+      'restaurant:Commande récupérée',
+    ]);
+    expect(who(orderNotifications(event('order.delivered', {})))).toEqual(['user:Commande livrée']);
+    expect(who(orderNotifications(event('order.delivered', { fulfillment: 'PICKUP' })))).toEqual([
+      'user:Commande retirée',
+    ]);
+  });
+
+  it('names a cancelled order to the restaurant and the courier', () => {
+    const list = orderNotifications(event('order.cancelled', { cancelledBy: 'CUSTOMER', courierId: 'liv' }));
+    expect(list.map((n) => n.notification.body)).toEqual([
+      'La commande #EF1234 a été annulée par le client.',
+      'La commande #EF1234 a été annulée : inutile de la livrer.',
+    ]);
+  });
+
   it('does not tell people what they did themselves', () => {
     expect(who(orderNotifications(event('order.cancelled', { cancelledBy: 'CUSTOMER' })))).toEqual([
       'restaurant:Commande annulée',
