@@ -44,7 +44,8 @@ interface OrderEventMessage {
 const euros = (cents?: number) =>
   typeof cents === 'number' ? `${(cents / 100).toFixed(2).replace('.', ',')} €` : '';
 
-const short = (orderId: string) => `#${orderId.slice(0, 8)}`;
+// Same rule as the web and mobile apps: the end of the id tells orders apart.
+const short = (orderId: string) => `#${orderId.slice(-6).toUpperCase()}`;
 
 /** The notifications an order event gives; none for an event nobody needs to hear about. */
 export function orderNotifications(raw: Buffer | string): Addressed[] {

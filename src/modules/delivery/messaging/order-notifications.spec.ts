@@ -19,7 +19,7 @@ describe('orderNotifications', () => {
       event('order.confirmed', { amountDueCents: 2378, fulfillment: 'DELIVERY' }),
     );
     expect(who(list)).toEqual(['user:Commande confirmée', 'restaurant:Nouvelle commande']);
-    expect(list[1].notification.body).toBe('#abcdef12 · 23,78 € · Livraison');
+    expect(list[1].notification.body).toBe('#EF1234 · 23,78 € · Livraison');
     expect(list[0].notification.link).toBe('/orders/abcdef1234');
   });
 
