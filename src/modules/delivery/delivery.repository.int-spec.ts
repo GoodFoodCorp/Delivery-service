@@ -1,5 +1,8 @@
 import mongoose, { Model } from 'mongoose';
 import { MongooseDeliveryRepository } from './delivery.repository';
+import { DeliveryService } from './delivery.service';
+import { OrdersClient } from './orders.client';
+import { RestaurantsClient } from './restaurants.client';
 import { DeliveryDocument, DeliverySchema, DeliveryStatus, toGeoJson } from './entities/delivery.schema';
 import { PositionUpdateDocument, PositionUpdateSchema } from './entities/position-update.schema';
 
@@ -104,5 +107,25 @@ describeIfMongo('MongooseDeliveryRepository (MongoDB)', () => {
     expect((await repo.rate(String(d._id), 'c1', 4, new Date()))?.rating).toBe(4);
     expect(await repo.rate(String(d._id), 'c1', 1, new Date())).toBeNull();
     expect(await repo.ratingOf('liv-rate')).toEqual({ average: 4, count: 1 });
+  });
+
+  it('keeps a courier within the limit when accepts arrive together', async () => {
+    const service = new DeliveryService(
+      repo,
+      { assignCourier: async () => undefined } as unknown as OrdersClient,
+      {} as RestaurantsClient,
+    );
+    const actor = { userId: 'liv-limit', tenantId: '', roles: ['livreur'], token: 't' };
+
+    for (let round = 0; round < 5; round++) {
+      await deliveries.deleteMany({});
+      const rows = await Promise.all(
+        [0, 1, 2, 3].map((i) => create(`order-limit-${i}`, { lat: 48.85, lng: 2.35 })),
+      );
+
+      await Promise.allSettled(rows.map((d) => service.accept(actor, String(d._id))));
+
+      expect(await deliveries.countDocuments({ livreurId: 'liv-limit' })).toBeLessThanOrEqual(2);
+    }
   });
 });

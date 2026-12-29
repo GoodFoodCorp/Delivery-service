@@ -74,6 +74,10 @@ export function maxActiveDeliveries(): number {
   return Number.isInteger(value) && value > 0 ? value : 2;
 }
 
+function tooManyDeliveries(current: number): DomainError {
+  return DomainError.conflict(`Terminez vos ${current} course(s) en cours avant d'en accepter une autre`);
+}
+
 const ORDER_IN_DELIVERY = 'IN_DELIVERY';
 const ORDER_DELIVERED = 'DELIVERED';
 const FULFILLMENT_PICKUP = 'PICKUP';
@@ -214,9 +218,7 @@ export class DeliveryService {
     this.ensureRole(actor, ROLE_COURIER);
     const active = await this.repo.listByCourier(actor.userId, ACTIVE_STATUSES);
     if (active.length >= maxActiveDeliveries()) {
-      throw DomainError.conflict(
-        `Terminez vos ${active.length} course(s) en cours avant d'en accepter une autre`,
-      );
+      throw tooManyDeliveries(active.length);
     }
     const delivery = await this.getOrThrow(deliveryId);
     const claimed = await this.repo.claim(String(delivery._id), actor.userId, new Date());
@@ -224,6 +226,12 @@ export class DeliveryService {
       throw DomainError.conflict('this delivery is already assigned');
     }
     try {
+      // Accepts sent at the same time all pass the check above: count again now
+      // that this claim is recorded. The last one to claim sees all the others.
+      const mine = await this.repo.listByCourier(actor.userId, ACTIVE_STATUSES);
+      if (mine.length > maxActiveDeliveries()) {
+        throw tooManyDeliveries(mine.length - 1);
+      }
       await this.orders.assignCourier(claimed.orderId, actor.userId, requestId);
     } catch (err) {
       await this.repo.release(String(claimed._id), actor.userId);
