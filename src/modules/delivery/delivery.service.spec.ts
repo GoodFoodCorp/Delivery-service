@@ -430,6 +430,26 @@ describe('accept limit', () => {
       livreurId: 'liv-2',
     });
   });
+
+  it('holds when the same courier accepts several deliveries at once', async () => {
+    const { service, repo, orders } = setup();
+    await seedDelivery(repo, { orderId: 'o-a', status: DeliveryStatus.Assigned, livreurId: 'liv-1' });
+    const second = await seedDelivery(repo, { orderId: 'o-b' });
+    const third = await seedDelivery(repo, { orderId: 'o-c' });
+
+    const results = await Promise.allSettled(
+      [second, third].map((d) => service.accept(courier, String(d._id))),
+    );
+
+    expect((await service.listMine(courier)).length).toBeLessThanOrEqual(2);
+    for (const r of results) {
+      if (r.status === 'rejected') expect(r.reason).toMatchObject({ code: DomainErrorCode.Conflict });
+    }
+    // A refused delivery is free again, and order-service was never told about it.
+    const free = await repo.listAvailable(null, 10);
+    expect(free.length).toBe(results.filter((r) => r.status === 'rejected').length);
+    for (const d of free) expect(orders.couriers.has(d.orderId)).toBe(false);
+  });
 });
 
 describe('road routes', () => {
